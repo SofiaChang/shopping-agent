@@ -14,10 +14,10 @@ def main():
     if "new_search" not in st.session_state:
         st.session_state.new_search = False
     
-    st.title("🛍️ Personal Shopping Agent")
-    st.write("Enter your shopping request below.")
+    st.title("🛍️ Miranda Shopping Agent")
+    st.write("Describe what you want and Miranda will find the best product matches.")
     
-    if st.button("New Search"):
+    if st.button("Start New Search"):
         st.session_state.new_search = True
     
     if st.session_state.new_search:
@@ -27,14 +27,14 @@ def main():
         st.session_state.new_search = False
     
     user_input = st.text_input(
-        "What would you like to search for?", 
-        placeholder="e.g., 'Find me a laptop under $1000 with excellent ratings'"
+        "What are you shopping for today?", 
+        placeholder="e.g., 'Find a laptop under $1000 with excellent ratings and 16GB RAM'"
     )
     
-    search_button = st.button("Search")
+    search_button = st.button("Find Products")
     
     if search_button and user_input:
-        with st.spinner("Searching for products..."):
+        with st.spinner("Miranda is searching for products..."):
             try:
                 results = st.session_state.agent.handle_request(user_input)
                 
@@ -49,8 +49,8 @@ def main():
                 })
                 
                 if results["products"]:
-                    st.header("Top Results")
-                    st.write(f"Found {len(results['products'])} products that match all your criteria:")
+                    st.header("Best Matches")
+                    st.write(f"Found {len(results['products'])} products that match your criteria:")
                     for product in results["products"]:
                         col1, col2 = st.columns([1, 3])
                         
@@ -73,8 +73,8 @@ def main():
                         st.markdown("---")
                 
                 if results["other_products"]:
-                    st.header("Other Suggestions")
-                    st.write(f"Found {len(results['other_products'])} additional products that might interest you:")
+                    st.header("Additional Suggestions")
+                    st.write(f"Found {len(results['other_products'])} additional products you may like:")
                     for product in results["other_products"]:
                         col1, col2 = st.columns([1, 3])
                         
@@ -95,21 +95,21 @@ def main():
                             st.write(f"Prime: {prime_status}")
 
                             if 'filter_reasons' in product:
-                                st.write("Didn't fully meet constraints:")
+                                st.write("Needs for a perfect match:")
                                 for reason in product['filter_reasons']:
                                     st.write(f"- {reason}")
                         
                         st.markdown("---")
                 
                 if not results["products"] and not results["other_products"]:
-                    st.warning("No products found matching your criteria. Try adjusting your search.")
+                    st.warning("No products found for this request. Try refining your criteria.")
             
             except Exception as e:
                 st.error(f"An error occurred: {str(e)}")
                 logger.error(f"Error in main: {str(e)}", exc_info=True)
     
     if st.session_state.conversation_history:
-        st.header("Conversation History")
+        st.header("Search History")
         for entry in reversed(st.session_state.conversation_history):
             st.write(f"- {entry['input']}: {entry['results']} results")
 
